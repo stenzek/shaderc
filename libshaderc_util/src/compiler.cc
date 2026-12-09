@@ -408,7 +408,8 @@ std::tuple<bool, std::vector<uint32_t>, size_t> Compiler::Compile(
 
     std::string opt_errors;
     if (!SpirvToolsOptimize(target_env_, target_env_version_, opt_passes,
-                            opt_options, &spirv, &opt_errors)) {
+                            opt_options, preserve_stage_interface_, &spirv,
+                            &opt_errors)) {
       *error_stream << "shaderc: internal error: compilation succeeded but "
                        "failed to optimize: "
                     << opt_errors << "\n";
@@ -465,7 +466,8 @@ std::tuple<bool, std::vector<uint32_t>, size_t> Compiler::Optimize(
 
   std::string opt_errors;
   if (!SpirvToolsOptimize(target_env_, target_env_version_, enabled_opt_passes_,
-                          opt_options, &compilation_output_data, &opt_errors)) {
+                          opt_options, preserve_stage_interface_,
+                          &compilation_output_data, &opt_errors)) {
     *error_stream << "shaderc: internal error: failed to optimize: "
                   << opt_errors << "\n";
     return result_tuple;

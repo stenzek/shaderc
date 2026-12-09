@@ -321,6 +321,14 @@ class CompileOptions {
                                                        kind, base);
   }
 
+  // Preserves stage inputs and outputs during performance and size
+  // optimization. HLSL source legalization may still remove unused inputs.
+  // Defaults to false.
+  void SetPreserveStageInterface(bool preserve_stage_interface) {
+    shaderc_compile_options_set_preserve_stage_interface(
+        options_, preserve_stage_interface);
+  }
+
   // Sets whether the compiler should preserve all bindings, even when those
   // bindings are not used.
   void SetPreserveBindings(bool preserve_bindings) {

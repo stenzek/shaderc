@@ -321,6 +321,11 @@ class Compiler {
     auto_binding_base_[static_cast<int>(stage)][static_cast<int>(kind)] = base;
   }
 
+  // Keeps entry-point interface variables during performance and size optimization.
+  void SetPreserveStageInterface(bool preserve_stage_interface) {
+    preserve_stage_interface_ = preserve_stage_interface;
+  }
+
   // Sets whether the compiler should preserve all bindings, even when those
   // bindings are not used.
   void SetPreserveBindings(bool preserve_bindings) {
@@ -561,6 +566,7 @@ class Compiler {
 
   // True if the compiler should preserve all bindings, even when unused.
   bool preserve_bindings_;
+  bool preserve_stage_interface_ = false;
 
   uint32_t max_id_bound_ = 0x3FFFFF;
 

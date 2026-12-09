@@ -545,6 +545,11 @@ void shaderc_compile_options_set_binding_base_for_stage(
                                                GetUniformKind(kind), base);
 }
 
+void shaderc_compile_options_set_preserve_stage_interface(
+    shaderc_compile_options_t options, bool preserve_stage_interface) {
+  options->compiler.SetPreserveStageInterface(preserve_stage_interface);
+}
+
 void shaderc_compile_options_set_preserve_bindings(
     shaderc_compile_options_t options, bool preserve_bindings) {
   options->compiler.SetPreserveBindings(preserve_bindings);

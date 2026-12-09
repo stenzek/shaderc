@@ -61,6 +61,7 @@ bool SpirvToolsOptimize(Compiler::TargetEnv env,
                         Compiler::TargetEnvVersion version,
                         const std::vector<PassId>& enabled_passes,
                         spvtools::OptimizerOptions& optimizer_options,
+                        bool preserve_stage_interface,
                         std::vector<uint32_t>* binary, std::string* errors);
 
 }  // namespace shaderc_util

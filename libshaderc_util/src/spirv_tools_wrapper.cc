@@ -112,6 +112,7 @@ bool SpirvToolsOptimize(Compiler::TargetEnv env,
                         Compiler::TargetEnvVersion version,
                         const std::vector<PassId>& enabled_passes,
                         spvtools::OptimizerOptions& optimizer_options,
+                        bool preserve_stage_interface,
                         std::vector<uint32_t>* binary, std::string* errors) {
   errors->clear();
   if (enabled_passes.empty()) return true;
@@ -151,10 +152,10 @@ bool SpirvToolsOptimize(Compiler::TargetEnv env,
         optimizer.RegisterLegalizationPasses();
         break;
       case PassId::kPerformancePasses:
-        optimizer.RegisterPerformancePasses();
+        optimizer.RegisterPerformancePasses(preserve_stage_interface);
         break;
       case PassId::kSizePasses:
-        optimizer.RegisterSizePasses();
+        optimizer.RegisterSizePasses(preserve_stage_interface);
         break;
       case PassId::kNullPass:
         // We actually don't need to do anything for null pass.

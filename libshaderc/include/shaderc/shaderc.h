@@ -469,6 +469,12 @@ SHADERC_EXPORT void shaderc_compile_options_set_binding_base_for_stage(
 SHADERC_EXPORT void shaderc_compile_options_set_preserve_bindings(
     shaderc_compile_options_t options, bool preserve_bindings);
 
+// Preserves stage inputs and outputs during performance and size
+// optimization. HLSL source legalization may still remove unused inputs.
+// Defaults to false.
+SHADERC_EXPORT void shaderc_compile_options_set_preserve_stage_interface(
+    shaderc_compile_options_t options, bool preserve_stage_interface);
+
 SHADERC_EXPORT void shaderc_compile_options_set_max_id_bound(
     shaderc_compile_options_t options, uint32_t max_id_bound);
 
