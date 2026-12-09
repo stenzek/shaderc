@@ -43,7 +43,8 @@ spv_result_t ValidateRayQueryPointer(ValidationState_t& _,
   if (!variable || (var_opcode != spv::Op::OpVariable &&
                     var_opcode != spv::Op::OpFunctionParameter &&
                     var_opcode != spv::Op::OpAccessChain &&
-                    var_opcode != spv::Op::OpInBoundsAccessChain)) {
+                    var_opcode != spv::Op::OpInBoundsAccessChain &&
+                    var_opcode != spv::Op::OpCopyObject)) {
     return _.diag(SPV_ERROR_INVALID_DATA, inst)
            << "Ray Query must be a memory object declaration";
   }
@@ -106,6 +107,8 @@ spv_result_t RayQueryPass(ValidationState_t& _, const Instruction* inst) {
                   "RayTracingKHR capabilities";
       }
 
+      if (auto error = ValidateRayFlagsValue(_, inst, 2)) return error;
+
       const uint32_t cull_mask = _.GetOperandTypeId(inst, 3);
       if (!_.IsIntScalarType(cull_mask, 32)) {
         return _.diag(SPV_ERROR_INVALID_DATA, inst)
@@ -137,6 +140,10 @@ spv_result_t RayQueryPass(ValidationState_t& _, const Instruction* inst) {
       if (!_.IsFloatScalarType(ray_tmax, 32)) {
         return _.diag(SPV_ERROR_INVALID_DATA, inst)
                << "Ray TMax must be a 32-bit float scalar";
+      }
+
+      if (auto error = ValidateRayTMinTMaxValue(_, inst, 5, 7, 6349, 6350)) {
+        return error;
       }
       break;
     }
@@ -192,6 +199,9 @@ spv_result_t RayQueryPass(ValidationState_t& _, const Instruction* inst) {
       break;
     }
 
+    case spv::Op::OpRayQueryGetIntersectionInstanceLevelAMDX:
+    case spv::Op::OpRayQueryGetIntersectionInstanceCustomIndexAtLevelAMDX:
+    case spv::Op::OpRayQueryGetIntersectionInstanceIdAtLevelAMDX:
     case spv::Op::OpRayQueryGetIntersectionTypeKHR:
     case spv::Op::OpRayQueryGetIntersectionInstanceCustomIndexKHR:
     case spv::Op::OpRayQueryGetIntersectionInstanceIdKHR:
@@ -209,6 +219,15 @@ spv_result_t RayQueryPass(ValidationState_t& _, const Instruction* inst) {
 
       if (opcode != spv::Op::OpRayQueryGetRayFlagsKHR) {
         if (auto error = ValidateIntersectionId(_, inst, 3)) return error;
+      }
+
+      if ((opcode ==
+               spv::Op::
+                   OpRayQueryGetIntersectionInstanceCustomIndexAtLevelAMDX ||
+           opcode == spv::Op::OpRayQueryGetIntersectionInstanceIdAtLevelAMDX) &&
+          !_.IsIntScalarType(_.GetOperandTypeId(inst, 4), 32)) {
+        return _.diag(SPV_ERROR_INVALID_DATA, inst)
+               << "Level must be a 32-bit int scalar";
       }
 
       break;
@@ -251,10 +270,21 @@ spv_result_t RayQueryPass(ValidationState_t& _, const Instruction* inst) {
       break;
     }
 
+    case spv::Op::OpRayQueryGetIntersectionObjectToWorldAtLevelAMDX:
+    case spv::Op::OpRayQueryGetIntersectionWorldToObjectAtLevelAMDX:
     case spv::Op::OpRayQueryGetIntersectionObjectToWorldKHR:
     case spv::Op::OpRayQueryGetIntersectionWorldToObjectKHR: {
       if (auto error = ValidateRayQueryPointer(_, inst, 2)) return error;
       if (auto error = ValidateIntersectionId(_, inst, 3)) return error;
+
+      if ((opcode ==
+               spv::Op::OpRayQueryGetIntersectionObjectToWorldAtLevelAMDX ||
+           opcode ==
+               spv::Op::OpRayQueryGetIntersectionWorldToObjectAtLevelAMDX) &&
+          !_.IsIntScalarType(_.GetOperandTypeId(inst, 4), 32)) {
+        return _.diag(SPV_ERROR_INVALID_DATA, inst)
+               << "Level must be a 32-bit int scalar";
+      }
 
       uint32_t num_rows = 0;
       uint32_t num_cols = 0;
